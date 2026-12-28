@@ -310,6 +310,7 @@ footer nav a:hover{color:var(--sun)}
 .organizers .back-link{display:flex;width:fit-content;align-items:center;gap:8px;font-weight:800;text-decoration:none;color:var(--teal-dark);min-height:48px;padding:10px 4px;margin-bottom:22px}
 .organizers .back-link:hover{color:var(--coral)}
 .organizers h1{font-size:clamp(3rem,6vw,5.2rem);max-width:12ch}
+.organizers h1:focus{outline:none}
 .organizers .lede{margin-top:20px}
 .org-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:54px}
 .org-card{
@@ -816,28 +817,70 @@ footer nav a:hover{color:var(--sun)}
 
 <script>
 (function(){
-  // Organizers view routing (#organizers shows that page; any other hash shows home)
+  // Organizers view routing (#organizers shows that page; any other hash shows home).
+  // Clicks drive the view directly instead of relying only on hashchange:
+  // some in-app webviews swallow hash navigation, and re-clicking Organizers
+  // while the hash is already #organizers fires no hashchange at all.
+  // Scrolling avoids scrollTo({behavior:'instant'}), which throws in some
+  // Safari versions and would kill the rest of this script (menu included).
   var homeView=document.getElementById('homeView');
   var organizersView=document.getElementById('organizersView');
-  function showView(){
-    var isOrganizers=window.location.hash==='#organizers';
+  var organizersTitle=document.getElementById('organizersTitle');
+  function scrollToTopNow(){
+    var root=document.documentElement;
+    var prev=root.style.scrollBehavior;
+    root.style.scrollBehavior='auto';
+    window.scrollTo(0,0);
+    root.style.scrollBehavior=prev;
+  }
+  function renderView(isOrganizers){
     homeView.hidden=isOrganizers;
     organizersView.hidden=!isOrganizers;
     document.title=isOrganizers
       ? 'Meet the Organizers — Riverside Volleyball'
       : 'Riverside Volleyball — Free Community Volleyball for All Ages';
-    if(isOrganizers){
-      window.scrollTo({top:0,behavior:'instant'});
-    }else if(window.location.hash && window.location.hash!=='#top'){
-      var target=null;
-      try{ target=document.getElementById(window.location.hash.slice(1)); }catch(e){ target=null; }
-      if(target){target.scrollIntoView();}
-    }else{
-      window.scrollTo({top:0,behavior:'instant'});
-    }
   }
-  window.addEventListener('hashchange',showView);
-  showView();
+  function goToHash(hash){
+    if(hash==='#organizers'){
+      renderView(true);
+      scrollToTopNow();
+      if(organizersTitle){
+        organizersTitle.setAttribute('tabindex','-1');
+        try{ organizersTitle.focus({preventScroll:true}); }catch(e){ organizersTitle.focus(); }
+      }
+      return;
+    }
+    renderView(false);
+    if(hash && hash!=='#top'){
+      var target=null;
+      try{ target=document.getElementById(hash.slice(1)); }catch(e){ target=null; }
+      if(target){ target.scrollIntoView(); return; }
+    }
+    scrollToTopNow();
+  }
+  function showViewFromHash(){
+    goToHash(window.location.hash);
+  }
+  document.addEventListener('click',function(e){
+    var link=e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!link){ return; }
+    var hash=link.getAttribute('href');
+    e.preventDefault();
+    goToHash(hash);
+    try{
+      if(window.location.hash!==hash){
+        window.history.pushState(null,'',hash);
+      }
+    }catch(err){
+      try{ window.location.hash=hash; }catch(err2){}
+    }
+  });
+  window.addEventListener('hashchange',showViewFromHash);
+  if(window.location.hash){
+    showViewFromHash();
+  }else{
+    renderView(false);
+  }
 
   // Mobile menu
   var menuBtn=document.getElementById('menuBtn');
