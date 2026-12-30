@@ -34,7 +34,7 @@
   --radius:24px;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-anchor:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 body{
   margin:0;background:var(--paper);color:var(--ink);
@@ -339,11 +339,55 @@ footer nav a:hover{color:var(--sun)}
 .org-cta h2{color:#fff;font-size:clamp(1.9rem,3.6vw,2.7rem);max-width:18ch}
 .org-cta p{color:rgba(255,255,255,.86);margin-top:10px;max-width:36rem}
 
-@media (max-width:1120px) and (min-width:901px){
+/* Winter Indoor view (shares .organizers shell) */
+.winter h2{font-size:clamp(2rem,4vw,3rem);max-width:none}
+.winter .org-cta h2{font-size:clamp(1.9rem,3.6vw,2.7rem);max-width:18ch}
+.season-contrast{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:54px}
+.season-card{border-radius:28px;padding:36px;border:1px solid var(--line);background:var(--mist)}
+.season-card.indoor{background:var(--deep);color:#fff;border-color:var(--deep);box-shadow:var(--shadow)}
+.season-card .tag{display:inline-block;background:#fff;color:var(--teal-dark);font-weight:800;font-size:.9rem;border-radius:999px;padding:6px 14px;margin-bottom:16px}
+.season-card.indoor .tag{background:var(--sun);color:#173238}
+.season-card p{color:var(--muted);margin-top:12px;max-width:26rem}
+.season-card.indoor p{color:rgba(255,255,255,.86)}
+.winter-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;margin-top:24px;align-items:start}
+.winter-panel{background:#fff;border:1px solid var(--line);border-top:7px solid var(--teal);border-radius:26px;padding:36px;min-width:0;overflow-wrap:break-word}
+.winter-panel.alt{background:#fffaf0;border-top-color:var(--sun)}
+.winter-panel .panel-sub{color:var(--muted);font-size:.96rem;margin:8px 0 24px}
+.winter-panel p{color:var(--muted);margin-top:12px}
+.winter-panel h3{font-size:1.3rem;margin:28px 0 10px}
+.winter-enroll{margin-top:84px}
+.winter-steps{grid-template-columns:repeat(4,1fr);gap:32px;margin-top:44px}
+.winter-steps .step:nth-child(4){border-top-color:var(--teal)}
+.winter-steps .step:nth-child(4) .n{color:var(--teal-dark)}
+.winter-steps .ph{margin-top:10px}
+.winter-note{margin-top:44px;color:var(--muted)}
+@media (max-width:1080px){
+  .winter-steps{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .season-contrast,.winter-grid{grid-template-columns:1fr}
+  .season-contrast{margin-top:40px}
+  .season-card,.winter-panel{padding:28px 24px;border-radius:22px}
+  .winter-enroll{margin-top:60px}
+}
+
+@media (max-width:1200px) and (min-width:1081px){
   nav.links a{padding:12px 9px;font-size:.9rem}
   nav.links a.cta{padding-inline:16px;margin-left:6px}
   .brand{font-size:1.15rem;gap:9px}
   .brand-logo{height:58px}
+}
+@media (max-width:1080px){
+  nav.links{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    flex-direction:column;align-items:stretch;gap:2px;
+    background:var(--paper);border-bottom:1px solid var(--line);padding:12px 20px 18px;
+    box-shadow:0 18px 30px rgba(7,39,45,.14);
+  }
+  nav.links.open{display:flex}
+  nav.links a{padding:14px 12px}
+  nav.links a.cta{margin:8px 0 0;justify-content:center}
+  .menu-btn{display:block}
 }
 @media (max-width:900px){
   section{padding:68px 0}
@@ -455,6 +499,7 @@ footer nav a:hover{color:var(--sun)}
       <a href="#about">About</a>
       <a href="#who">Who it's for</a>
       <a href="#how">How it works</a>
+      <a href="#winter">Winter Indoor</a>
       <a href="#organizers">Organizers</a>
       <a href="#grant">For grant reviewers</a>
       <a href="#faq">FAQ</a>
@@ -681,7 +726,7 @@ footer nav a:hover{color:var(--sun)}
           <button type="button" id="faq-button-1" aria-expanded="false" aria-controls="faq-answer-1">Does it cost anything to play?
             <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
-          <div class="answer" id="faq-answer-1" role="region" aria-labelledby="faq-button-1">Outdoors, no — outdoor meetups are free. In winter, gym sessions are paid because we rent the gym space. Winter price: <span class="ph">[Confirm: winter price per person/session]</span></div>
+          <div class="answer" id="faq-answer-1" role="region" aria-labelledby="faq-button-1">Outdoors, no — outdoor meetups are free. In winter, gym sessions are paid because we rent the gym space. Winter price: <span class="ph">[Confirm: winter price per person/session]</span> See the <a href="#winter">Winter Indoor page</a> for season details and how enrollment works.</div>
         </div>
         <div class="faq">
           <button type="button" id="faq-button-2" aria-expanded="false" aria-controls="faq-answer-2">I've never played volleyball. Can I still come?
@@ -805,6 +850,93 @@ footer nav a:hover{color:var(--sun)}
   </section>
 </main>
 
+<!-- WINTER INDOOR -->
+<main id="winterView" hidden>
+  <section class="organizers winter" aria-labelledby="winterTitle">
+    <div class="wrap">
+      <a class="back-link" href="#top">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to home
+      </a>
+      <p class="eyebrow">Winter season</p>
+      <h1 id="winterTitle">Winter Indoor</h1>
+      <p class="lede">When it gets cold, Riverside Volleyball moves indoors to a rented gym. Spring, summer, and fall sessions stay outdoors and free — winter indoor sessions are paid, only to cover the cost of renting the gym space.</p>
+
+      <div class="season-contrast">
+        <article class="season-card">
+          <span class="tag">Spring · Summer · Fall</span>
+          <h2>Outdoors &amp; free</h2>
+          <p>Outdoor meetups are free, just like always. Join the group on Meetup, RSVP, and come play.</p>
+        </article>
+        <article class="season-card indoor">
+          <span class="tag">Winter</span>
+          <h2>Indoors, paid gym sessions</h2>
+          <p>In winter we rent gym space, so indoor sessions are paid to cover that rental. Everything else stays the same: low-key, just-for-fun games for adult players (18+).</p>
+        </article>
+      </div>
+
+      <div class="winter-grid">
+        <div class="winter-panel">
+          <h2>Season details</h2>
+          <p class="panel-sub">Dates, gym, and price are being confirmed — they'll be filled in here before winter enrollment opens.</p>
+          <ul class="confirm-list">
+            <li><span class="label">Season dates</span><span class="ph">[Confirm: season start and end dates]</span></li>
+            <li><span class="label">Days &amp; times</span><span class="ph">[Confirm: days and times]</span></li>
+            <li><span class="label">Gym</span><span class="ph">[Confirm: gym name and location]</span></li>
+            <li><span class="label">Price</span><span class="ph">[Confirm: price per person/session or season]</span></li>
+            <li><span class="label">Spots</span><span class="ph">[Confirm: number of spots]</span></li>
+          </ul>
+        </div>
+
+        <div class="winter-panel alt">
+          <h2>Who can join</h2>
+          <p>Winter indoor sessions are for adult players (18+), welcoming all genders and all skill levels — beginners and experienced players alike. The games stay low-key and just for fun, same as outdoors.</p>
+          <h3>What to bring</h3>
+          <p><span class="ph">[Confirm: what to bring — indoor shoes, water, etc.]</span></p>
+        </div>
+      </div>
+
+      <div class="winter-enroll">
+        <p class="eyebrow">Enrollment</p>
+        <h2>How enrollment works</h2>
+        <div class="steps winter-steps">
+          <article class="step">
+            <div class="n">1</div>
+            <h3>Check the winter listing</h3>
+            <p>Winter sessions are posted through our <a href="https://www.meetup.com/upper-west-side-volleyball-meetup/" target="_blank" rel="noopener">Meetup group</a>. <span class="ph">[Confirm: winter listing/link]</span></p>
+          </article>
+          <article class="step">
+            <div class="n">2</div>
+            <h3>Enroll &amp; reserve your spot</h3>
+            <p>Sign up for the winter season to hold your place on the court. <span class="ph">[Confirm: how enrollment works — RSVP, form, first-come]</span></p>
+          </article>
+          <article class="step">
+            <div class="n">3</div>
+            <h3>Pay for indoor sessions</h3>
+            <p>Indoor sessions are paid to cover gym rental. <span class="ph">[Confirm: amount and payment method]</span></p>
+          </article>
+          <article class="step">
+            <div class="n">4</div>
+            <h3>Show up &amp; play</h3>
+            <p>Come ready to play — and please honor your RSVP. If you can't make it, update it no later than 24 hours before the session.</p>
+          </article>
+        </div>
+        <p class="winter-note">Waitlist, cancellations &amp; refunds: <span class="ph">[Confirm: waitlist/cancellation/refund policy]</span></p>
+      </div>
+
+      <div class="org-cta">
+        <div>
+          <h2>Ready for winter ball?</h2>
+          <p>Join Riverside Volleyball on Meetup to see the winter listing when it opens — free outdoors in spring, summer, and fall, paid gym sessions in winter, for adult players (18+).</p>
+        </div>
+        <a class="btn btn-primary" href="https://www.meetup.com/upper-west-side-volleyball-meetup/" target="_blank" rel="noopener">Join on Meetup
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
 <footer>
   <div class="wrap">
     <div class="footer-grid">
@@ -816,6 +948,7 @@ footer nav a:hover{color:var(--sun)}
         <a href="#about">About</a>
         <a href="#who">Who it's for</a>
         <a href="#how">How it works</a>
+        <a href="#winter">Winter Indoor</a>
         <a href="#organizers">Organizers</a>
         <a href="#grant">For grant reviewers</a>
         <a href="#faq">FAQ</a>
@@ -832,15 +965,28 @@ footer nav a:hover{color:var(--sun)}
 
 <script>
 (function(){
-  // Organizers view routing (#organizers shows that page; any other hash shows home).
-  // Clicks drive the view directly instead of relying only on hashchange:
-  // some in-app webviews swallow hash navigation, and re-clicking Organizers
-  // while the hash is already #organizers fires no hashchange at all.
+  // Sub-page routing (#organizers and #winter show those pages; any other
+  // hash shows home). Clicks drive the view directly instead of relying only
+  // on hashchange: some in-app webviews swallow hash navigation, and
+  // re-clicking a tab while its hash is already set fires no hashchange.
   // Scrolling avoids scrollTo({behavior:'instant'}), which throws in some
   // Safari versions and would kill the rest of this script (menu included).
-  var homeView=document.getElementById('homeView');
-  var organizersView=document.getElementById('organizersView');
-  var organizersTitle=document.getElementById('organizersTitle');
+  var views={
+    home:{
+      el:document.getElementById('homeView'),
+      title:'Riverside Volleyball — Free Outdoors, Paid Gym Sessions in Winter'
+    },
+    organizers:{
+      el:document.getElementById('organizersView'),
+      heading:document.getElementById('organizersTitle'),
+      title:'Meet the Organizers — Riverside Volleyball'
+    },
+    winter:{
+      el:document.getElementById('winterView'),
+      heading:document.getElementById('winterTitle'),
+      title:'Winter Indoor — Riverside Volleyball'
+    }
+  };
   function scrollToTopNow(){
     var root=document.documentElement;
     var prev=root.style.scrollBehavior;
@@ -848,24 +994,30 @@ footer nav a:hover{color:var(--sun)}
     window.scrollTo(0,0);
     root.style.scrollBehavior=prev;
   }
-  function renderView(isOrganizers){
-    homeView.hidden=isOrganizers;
-    organizersView.hidden=!isOrganizers;
-    document.title=isOrganizers
-      ? 'Meet the Organizers — Riverside Volleyball'
-      : 'Riverside Volleyball — Free Outdoors, Paid Gym Sessions in Winter';
+  function renderView(name){
+    Object.keys(views).forEach(function(key){
+      views[key].el.hidden=key!==name;
+    });
+    document.title=views[name].title;
   }
   function goToHash(hash){
-    if(hash==='#organizers'){
-      renderView(true);
+    var name=hash==='#organizers' ? 'organizers'
+      : hash==='#winter' ? 'winter'
+      : null;
+    if(name){
+      renderView(name);
       scrollToTopNow();
-      if(organizersTitle){
-        organizersTitle.setAttribute('tabindex','-1');
-        try{ organizersTitle.focus({preventScroll:true}); }catch(e){ organizersTitle.focus(); }
+      if(window.requestAnimationFrame){
+        window.requestAnimationFrame(scrollToTopNow);
+      }
+      var heading=views[name].heading;
+      if(heading){
+        heading.setAttribute('tabindex','-1');
+        try{ heading.focus({preventScroll:true}); }catch(e){ heading.focus(); }
       }
       return;
     }
-    renderView(false);
+    renderView('home');
     if(hash && hash!=='#top'){
       var target=null;
       try{ target=document.getElementById(hash.slice(1)); }catch(e){ target=null; }
@@ -894,7 +1046,7 @@ footer nav a:hover{color:var(--sun)}
   if(window.location.hash){
     showViewFromHash();
   }else{
-    renderView(false);
+    renderView('home');
   }
 
   // Mobile menu
